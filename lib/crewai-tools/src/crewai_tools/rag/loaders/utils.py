@@ -28,7 +28,9 @@ def _response_text(response: Response) -> str:
             return response.content.decode("utf-8-sig")
         except UnicodeDecodeError:
             pass
-    return response.text
+        if (response.encoding or "").lower().replace("_", "-") in {"utf-7", "unicode-escape", "raw-unicode-escape"}:
+            return response.content.decode("utf-8-sig", errors="replace")
+        return response.text
 
 
 def load_from_url(
@@ -67,3 +69,4 @@ def load_from_url(
         return _response_text(response)
     except Exception as e:
         raise ValueError(f"Error fetching content from URL {url}: {e!s}") from e
+    
